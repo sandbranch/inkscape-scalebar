@@ -1,0 +1,152 @@
+/* inkscape-scalebar: in the manner of the old ImageJ documentation pages
+   (a periwinkle title band, a plain navbar, a narrow serif column,
+   menu commands in brown italics), with the micrographs mounted on black
+   like slides. Every heading carries a short scale bar. System fonts. */
+
+:root {
+  --ink: #1d1d1d;
+  --dim: #4f4f4f;
+  --band: #99aaff;
+  --link: #0044aa;
+  --cmd: #772200;
+  --slide: #0b0b0b;
+  --rule: #c9cdd8;
+  --sans: "DejaVu Sans", "Liberation Sans", Arial, Helvetica, sans-serif;
+  --serif: "DejaVu Serif", Georgia, "Times New Roman", serif;
+  --mono: "DejaVu Sans Mono", "Liberation Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { background: #ffffff; }
+
+body {
+  margin: 0;
+  padding: 0.6rem 1.5rem 3rem 2rem;
+  max-width: 54rem;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+a:link, a:visited { color: var(--link); text-decoration: none; }
+a:hover, a:focus { color: #003377; text-decoration: underline; }
+
+i { color: var(--cmd); }
+i.plain { color: inherit; }
+
+p.navbar {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  color: #777777;
+  margin: 0 0 0.25rem;
+}
+p.navbar.foot { margin-top: 3rem; border-top: 1px solid var(--rule); padding-top: 0.6rem; }
+
+h1 {
+  font-family: var(--sans);
+  font-size: 1.75rem;
+  font-weight: bold;
+  color: #333333;
+  background: var(--band);
+  margin: 0 0 1.2rem;
+  padding: 0.15rem 0.5rem;
+}
+
+h2 {
+  font-family: var(--sans);
+  font-size: 1.3rem;
+  color: #222222;
+  margin: 2.4rem 0 0.5rem;
+}
+/* the recurring mark: a scale bar under each heading */
+h2::after {
+  content: "";
+  display: block;
+  width: 4.5rem;
+  height: 5px;
+  margin-top: 0.3rem;
+  background: var(--ink);
+  border-left: 2px solid var(--ink);
+  border-right: 2px solid var(--ink);
+}
+
+.lede { font-size: 1.12rem; }
+.small, figcaption { font-size: 0.9rem; color: var(--dim); }
+
+code { font-family: var(--mono); font-size: 0.84em; }
+
+/* micrographs on black, like a slide */
+figure.slide {
+  margin: 1rem 0 1.6rem;
+  padding: 0.7rem;
+  background: var(--slide);
+}
+figure.slide img { display: block; width: 100%; height: auto; }
+figure.slide figcaption {
+  color: #d9d9d9;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  padding: 0.7rem 0.2rem 0.1rem;
+}
+figure.slide figcaption b { color: #ffffff; }
+figure.slide figcaption i { color: #ffc59e; }
+figure.banner { padding: 0.45rem; margin-bottom: 1rem; }
+
+.toc {
+  display: inline-block;
+  border: 1px solid var(--rule);
+  background: #f4f6fc;
+  padding: 0.5rem 1.2rem 0.5rem 0.2rem;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+.toc ul { margin: 0; list-style-type: circle; }
+
+ul { list-style-type: circle; padding-left: 1.6rem; }
+li { margin: 0.25rem 0; }
+
+table.formats {
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  margin: 0.8rem 0 1rem;
+  width: 100%;
+}
+table.formats th {
+  font-family: var(--sans);
+  text-align: left;
+  background: #e4e9ff;
+  border: 1px solid var(--rule);
+  padding: 0.3rem 0.5rem;
+}
+table.formats td { border: 1px solid var(--rule); padding: 0.3rem 0.5rem; vertical-align: top; }
+table.formats td:first-child { font-family: var(--sans); font-size: 0.88rem; width: 44%; }
+
+dl.opts dt { font-family: var(--sans); font-weight: bold; margin-top: 0.7rem; }
+dl.opts dd { margin: 0.1rem 0 0 2rem; }
+dl.opts code { overflow-wrap: anywhere; }
+
+pre {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  background: #f4f6fc;
+  border-left: 4px solid var(--band);
+  padding: 0.6rem 0.8rem;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.note { border: 1px solid var(--band); background: #eef1ff; padding: 0.5rem 0.8rem; }
+
+ul.sources li { font-size: 0.93rem; }
+
+@media (max-width: 640px) {
+  body { padding: 0.5rem 0.9rem 2rem; font-size: 16px; }
+  h1 { font-size: 1.35rem; }
+  figure.slide { padding: 0.45rem; margin-left: -0.45rem; margin-right: -0.45rem; }
+  table.formats { font-size: 0.85rem; }
+  table.formats td:first-child { width: 40%; }
+  dl.opts dd { margin-left: 1rem; }
+}

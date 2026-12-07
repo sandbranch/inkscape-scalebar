@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scale Bar for Inkscape: calibrated scale bars on microscope images</title>
+<meta name="description" content="An Inkscape extension that puts a calibrated scale bar on microscope images, reading the pixel size from OME-TIFF, ImageJ, Thermo Fisher/FEI, Zeiss, Gatan, JEOL, Olympus, Nikon, Leica and Hamamatsu files, and lays images out as a figure with panel letters.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Scale Bar for Inkscape">
+<meta property="og:description" content="Calibrated scale bars on microscope images in Inkscape, from the file's own metadata: OME-TIFF, ImageJ, FEI, Zeiss, DigitalMicrograph, JEOL and more. Plus Figure Panels.">
+<meta property="og:url" content="https://sandbranch.github.io/inkscape-scalebar/">
+<meta property="og:image" content="https://sandbranch.github.io/inkscape-scalebar/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<p class="navbar" id="top"><a href="https://github.com/sandbranch/inkscape-scalebar">source</a> |
+<a href="https://github.com/sandbranch/inkscape-scalebar/issues">issues</a> |
+<a href="#install">install</a> |
+<a href="#panels">figure panels</a> |
+<a href="#license">licence</a></p>
+
+<h1>Scale Bar for Inkscape</h1>
+
+<figure class="slide banner">
+  <img src="img/xylem.svg" alt="A long strip of stained wood cells, with a black 50 micrometre scale bar in its bottom right corner">
+</figure>
+
+<p class="lede">Put a calibrated scale bar on microscope images in Inkscape:
+<i>Extensions&#x25B7;Images&#x25B7;Scale Bar...</i> Select one or more images
+(or nothing, for every image in the drawing). The bar sits in a corner of
+each image, with its length written above it, and follows the image when
+you move, scale or rotate them together.</p>
+
+<p class="small">Above: a section of <i>Eucalyptus grandis</i> xylem from a
+Nikon NIS-Elements TIFF, 2000 x 96 pixels at 242.9 nm each, read from the
+file. The bar and its 50 &micro;m label are the extension's output, drawn
+small for this thin strip.</p>
+
+<div class="toc">
+<ul>
+<li><a href="#figure">A figure, from three microscopes</a></li>
+<li><a href="#files">Where the pixel size comes from</a></li>
+<li><a href="#no-metadata">Images without metadata</a></li>
+<li><a href="#options">Options</a></li>
+<li><a href="#panels">Figure Panels</a></li>
+<li><a href="#install">Install</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#tests">Tests</a></li>
+<li><a href="#credits">Credits and image sources</a></li>
+<li><a href="#license">Licence</a></li>
+</ul>
+</div>
+
+<h2 id="figure">A figure, from three microscopes</h2>
+
+<figure class="slide">
+  <img src="img/panels.svg" alt="Three panels lettered A, B and C: green confocal cells, a grey FluoView section, and an SEM image of grains, each with a 100 micrometre scale bar">
+  <figcaption>Three images in one Inkscape drawing, put through
+  <i>Extensions&#x25B7;Images&#x25B7;Figure Panels...</i> with a 180 mm width
+  and three columns. Every panel's pixel size came from its own file:
+  <b>A</b> Leica TCS confocal, 2.93 &micro;m;
+  <b>B</b> Olympus FluoView FV500, 1.243 &micro;m;
+  <b>C</b> Zeiss SEM, 2.615 &micro;m, cropped above its data bar with a clip.
+  One bar length, 100 &micro;m, suits all three, so the panels compare at a
+  glance; the letter and bar colours were picked from the image under them.</figcaption>
+</figure>
+
+<h2 id="files">Where the pixel size comes from</h2>
+
+<p>The pixel size is read from the image file:</p>
+
+<table class="formats">
+<tr><th>Files</th><th>Where the pixel size is</th></tr>
+<tr><td>OME-TIFF</td><td>OME-XML <code>PhysicalSizeX/Y</code> and units</td></tr>
+<tr><td>ImageJ / Fiji TIFF</td><td><code>unit=</code> in the description, X/Y resolution</td></tr>
+<tr><td>Thermo Fisher / FEI SEM and FIB TIFF</td><td><code>[Scan] PixelWidth</code>, or <code>[IRBeam] HFW</code> / <code>[Image] ResolutionX</code></td></tr>
+<tr><td>Zeiss SEM TIFF</td><td>tag 34118, pixel size at 1024 wide</td></tr>
+<tr><td>Gatan DigitalMicrograph TIFF</td><td>tags 65009/65010, unit in 65003</td></tr>
+<tr><td>JEOL SightX TEM TIFF (MAG mode)</td><td>camera resolution / magnification</td></tr>
+<tr><td>Olympus/Evident cellSens, analySIS TIFF</td><td>SIS block (tag 33560), on any page</td></tr>
+<tr><td>Olympus FluoView TIFF (also Andor iQ, untested)</td><td>MM header (tag 34361), X and Y records</td></tr>
+<tr><td>Nikon NIS-Elements TIFF</td><td><code>dCalibration</code> in tag 65331, if calibrated</td></tr>
+<tr><td>Leica LAS X TIFF export</td><td>resolution tags in cm (only with Leica's description)</td></tr>
+<tr><td>Leica TCS TIFF</td><td><code>Voxel-Width/Height</code> in the description</td></tr>
+<tr><td>Hamamatsu NDPI</td><td>resolution tags in cm (only for Hamamatsu files)</td></tr>
+<tr><td>Zeiss ZEN export</td><td><code>&lt;image&gt;_metadata.xml</code> next to the image</td></tr>
+</table>
+
+<p>The vendor rules follow
+<a href="https://github.com/hyperspy/rosettasciio">RosettaSciIO</a>'s TIFF
+reader, and the tests check them against its real instrument files with
+the values its own tests expect. The plain TIFF resolution tags are
+deliberately not used: exported images usually carry a print resolution
+there (72 or 300 dpi), not a calibration.</p>
+
+<p>Linked files are read as well as images embedded in the drawing. On a
+cropped (clipped) image the bar goes in a corner of the part that shows.</p>
+
+<h2 id="no-metadata">Images without metadata</h2>
+
+<p>For PNG or JPEG exports, or anything else without readable metadata:</p>
+<ul>
+<li><b>type the pixel size</b> (Calibration tab), such as <code>0.325 &micro;m</code>, or</li>
+<li><b>draw a line</b> along something of known length in the image (a scale
+bar burnt in by the microscope, a grid), select it with the image, and give
+its length. ImageJ users know the idea from <i>Analyze&#x25B7;Set Scale...</i></li>
+</ul>
+<p>Either is stored on the image (<code>data-pixel-size-m</code>), so running
+the extension again later, after resizing the image, say, needs no input and
+replaces the old bar.</p>
+
+<figure class="slide">
+  <img src="img/zeiss-line.svg" alt="An SEM image of metal grains with the microscope's data bar below. A red line lies along the microscope's own 200 micrometre bar; the extension's 500 micrometre bar sits top right in a dark box">
+  <figcaption>The same Zeiss SEM image as panel C, loaded as a plain PNG with
+  no metadata. A line (red) drawn along the microscope's own 200 &micro;m bar,
+  bottom left, calibrates it; the extension then drew the 500 &micro;m bar top
+  right, with a dark box. Its bar came out 29.69 mm long in this 160 mm wide
+  drawing; read from the original TIFF's Zeiss tag instead, it is 29.88 mm.</figcaption>
+</figure>
+
+<h2 id="options">Options</h2>
+
+<dl class="opts">
+<dt>Length</dt><dd><i>auto</i>: a round 1, 2 or 5 about a fifth of the image width; or a length such as <code>20 &micro;m</code>, <code>500 nm</code>, <code>1 mm</code>.</dd>
+<dt>Corner</dt><dd>Which corner of the image the bar sits in.</dd>
+<dt>Colour</dt><dd><i>automatic</i> picks white or black from the image under the bar; or white, or black.</dd>
+<dt>Background</dt><dd>None, a dark box or a light box behind bar and label.</dd>
+<dt>Label</dt><dd>Show the length, or not; font; text size.</dd>
+<dt>Sizes</dt><dd>Text size, bar thickness and distance from the edge, as a percentage of the image width.</dd>
+</dl>
+
+<h2 id="panels">Figure Panels</h2>
+
+<p><i>Extensions&#x25B7;Images&#x25B7;Figure Panels...</i> lays out microscope
+images as a figure. Select the images (or nothing, for all of them):</p>
+<ul>
+<li>they are arranged in rows that exactly fill the figure width (180 mm by
+default; 2 columns, 2 mm gaps), every image in a row the same height and
+keeping its proportions; the order is the current reading order (rows top
+to bottom, then left to right) or the selection order;</li>
+<li>each panel gets a letter in its top left corner (A, a, (A) or (a); black
+or white picked from the image there);</li>
+<li>each calibrated panel gets a scale bar of one and the same length, so
+panels can be compared at a glance. When the magnifications differ more
+than tenfold, one length cannot suit them all, and each panel gets its own
+(the extension says so).</li>
+</ul>
+<p>Images move by their transform, so a cropped image moves with its clip,
+images inside groups or layers are fine, and scale bars and letters from an
+earlier run move along or are replaced. Run it again with a new width or
+column count to redo the layout.</p>
+
+<h2 id="install">Install</h2>
+
+<p class="note"><b>No release yet.</b> Install it from the source, as below;
+a packaged release will follow.</p>
+
+<pre>git clone https://github.com/sandbranch/inkscape-scalebar.git
+cd inkscape-scalebar
+dev/install.sh            # symlinks into your Inkscape extensions folder
+dev/install.sh --uninstall</pre>
+
+<p>Or copy <code>scalebar.inx</code>, <code>scalebar.py</code>,
+<code>calibration.py</code>, <code>panels.inx</code> and
+<code>panels.py</code> into your Inkscape extensions folder. Restart
+Inkscape.</p>
+
+<dl class="opts">
+<dt>Inkscape</dt><dd>Inkscape 1.4. Checked by hand in Inkscape 1.4.4
+(Flatpak) on a Thermo Fisher Helios SEM image, whose own burnt-in 500 &micro;m
+bar is 151 pixels long, end caps included; the file's calibration gives
+148.3.</dd>
+<dt>Python</dt><dd>Only Python, numpy and Pillow.</dd>
+<dt>Flatpak</dt><dd>Works with native Inkscape and the Flatpak.
+<code>dev/install.sh</code> links into
+<code>~/.var/app/org.inkscape.Inkscape/config/inkscape/extensions</code>
+when the Inkscape Flatpak is installed, otherwise into
+<code>~/.config/inkscape/extensions</code>; set
+<code>INKSCAPE_EXTENSIONS_DIR</code> to choose.</dd>
+</dl>
+
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Inkscape itself cannot display 32-bit float TIFFs (it shows a broken
+image icon); convert those to 8 or 16 bit first. The scale bar is still
+calibrated correctly.</li>
+<li>Not yet read: Zeiss AxioVision's <code>_meta.xml</code> files, Leica LAS
+AF, Oxford Instruments, TVIPS (no samples found to check them against); JEOL
+STEM and diffraction images. Nikon files from older NIS-Elements versions
+that keep their metadata as XML may not be recognised.</li>
+<li>From Inkscape's command line, extensions get no selection, so every
+image is processed:
+<pre>inkscape fig.svg --actions="org.sandbranch.filter.scalebar.noprefs;export-filename:out.svg;export-do"</pre></li>
+</ul>
+
+<h2 id="tests">Tests</h2>
+<pre>python3 -m pytest tests/</pre>
+<p><code>tests/test_calibration.py</code> checks the calibration reader on
+the instrument files in <code>tests/data</code> and on generated OME-TIFF
+and ImageJ files; <code>tests/test_scalebar.py</code> runs the extension
+through inkex and checks bar lengths, placement with
+<code>preserveAspectRatio</code>, transforms, line and typed calibrations,
+the automatic colour, replacing an old bar, cropped images and keeping the
+length text inside the image; <code>tests/test_panels.py</code> checks the
+Figure Panels layout, letters, one common bar length, own lengths for very
+different magnifications, and running it twice. They need inkex 1.4
+(<code>pip install --no-deps inkex==1.4.0</code> plus lxml, numpy, pillow,
+tinycss2, cssselect, pyparsing, packaging), as in the GitHub workflow.</p>
+
+<h2 id="credits">Credits and image sources</h2>
+<p>The vendor metadata rules follow
+<a href="https://github.com/hyperspy/rosettasciio">RosettaSciIO</a>, by the
+HyperSpy developers, and most test files come from its test data
+(GPL-3.0). OME-TIFF is the
+<a href="https://ome-model.readthedocs.io/en/stable/ome-tiff/">Open Microscopy
+Environment's format</a>; the ImageJ convention is that of
+<a href="https://imagej.net/ij/">ImageJ</a> and Fiji, whose
+<a href="https://imagej.net/ij/docs/guide/146-30.html">Scale Bar</a> and
+<a href="https://imagej.net/ij/docs/menus/analyze.html">Set Scale</a>
+commands are the long-standing way to do this outside a drawing program.</p>
+<p>The images on this page are test files in the repository, run through
+the extension for this page:</p>
+<ul class="sources">
+<li>Xylem strip: <code>C1_E2_M_ROI.tif</code> by Rafael Keret,
+<a href="https://zenodo.org/records/8006449">Zenodo 8006449</a> ("Eucalyptus
+grandis xylem microsections for algorithm training"), cropped to the first
+96 rows,
+<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+<li>Panel A: <code>leica_stack_Series014_z000_ch00.tif</code>, Wisconsin
+National Primate Research Center, UW-Madison, from
+<a href="https://scif.io/images">samples.scif.io</a>, CC0.</li>
+<li>Panel B: first page of "10-31 E1.tif" by Timothy Gomez, UW-Madison,
+from <a href="https://scif.io/images">samples.scif.io</a>, CC0.</li>
+<li>Panel C and the line example: <code>test_tiff_Zeiss_SEM_1k.tif</code>
+from RosettaSciIO's test data, GPL-3.0, by the HyperSpy developers.</li>
+</ul>
+
+<h2 id="license">Licence</h2>
+<p>GPL-3.0-or-later, see
+<a href="https://github.com/sandbranch/inkscape-scalebar/blob/main/COPYING">COPYING</a>.
+Test images: see
+<a href="https://github.com/sandbranch/inkscape-scalebar/blob/main/tests/data/README.md">tests/data/README.md</a>.
+Source and issues at
+<a href="https://github.com/sandbranch/inkscape-scalebar">github.com/sandbranch/inkscape-scalebar</a>.</p>
+
+<p class="navbar foot"><a href="https://github.com/sandbranch">sandbranch</a> |
+<a href="https://sandbranch.github.io/inkscape-halftone/">inkscape-halftone</a> |
+<a href="https://sandbranch.github.io/inkscape-devtools/">inkscape-devtools</a> |
+<a href="#top">top</a></p>
+
+</body>
+</html>
