@@ -71,6 +71,22 @@ images inside groups or layers are fine, and scale bars and letters from
 an earlier run move along or are replaced. Run it again with a new width
 or column count to redo the layout.
 
+## Download
+
+[Release 0.1.0](https://github.com/sandbranch/inkscape-scalebar/releases/tag/v0.1.0): download
+[`inkscape-scalebar-0.1.0.zip`](https://github.com/sandbranch/inkscape-scalebar/releases/download/v0.1.0/inkscape-scalebar-0.1.0.zip), unzip it into
+Inkscape's user extensions folder and restart Inkscape:
+
+    mkdir -p ~/.config/inkscape/extensions
+    unzip inkscape-scalebar-0.1.0.zip -d ~/.config/inkscape/extensions
+
+so that you have `~/.config/inkscape/extensions/scalebar/`. With the
+Inkscape Flatpak the folder is
+`~/.var/app/org.inkscape.Inkscape/config/inkscape/extensions`; Edit >
+Preferences > System > User extensions shows it. Checked with the native
+Inkscape 1.4.3 on Linux; `INSTALL.txt` in the folder says how to
+uninstall. Or install from the repository as below.
+
 ## Install
 
     dev/install.sh            # symlinks into your Inkscape extensions folder
