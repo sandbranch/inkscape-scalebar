@@ -156,8 +156,24 @@ column count to redo the layout.</p>
 
 <h2 id="install">Install</h2>
 
-<p class="note"><b>No release yet.</b> Install it from the source, as below;
-a packaged release will follow.</p>
+<p>Download release 0.1.0,
+<a href="https://github.com/sandbranch/inkscape-scalebar/releases/download/v0.1.0/inkscape-scalebar-0.1.0.zip"><code>inkscape-scalebar-0.1.0.zip</code></a>
+(<a href="https://github.com/sandbranch/inkscape-scalebar/releases/download/v0.1.0/SHA256SUMS">SHA256SUMS</a>,
+<a href="https://github.com/sandbranch/inkscape-scalebar/releases/tag/v0.1.0">release notes</a>),
+unzip it into Inkscape's user extensions folder and restart Inkscape:</p>
+
+<pre>mkdir -p ~/.config/inkscape/extensions
+unzip inkscape-scalebar-0.1.0.zip -d ~/.config/inkscape/extensions</pre>
+
+<p>That gives you <code>~/.config/inkscape/extensions/scalebar/</code>. With
+the Inkscape Flatpak the folder is
+<code>~/.var/app/org.inkscape.Inkscape/config/inkscape/extensions</code>;
+Edit &gt; Preferences &gt; System &gt; User extensions shows it.</p>
+
+<p class="note">Checked with the native Inkscape 1.4.3 on Linux.
+<code>INSTALL.txt</code> in the folder says how to uninstall.</p>
+
+<p>Or install it from the source:</p>
 
 <pre>git clone https://github.com/sandbranch/inkscape-scalebar.git
 cd inkscape-scalebar
